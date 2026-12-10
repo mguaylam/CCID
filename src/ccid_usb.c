@@ -64,6 +64,7 @@ static libusb_context *ctx = NULL;
 
 /* The _usbDevice structure must be defined before including ccid_usb.h */
 #include "ccid_usb.h"
+#include "broadcom_cv.h"
 
 /* Specific hooks for multislot readers */
 static int Multi_InterruptRead(CcidDesc * ccid_reader, int timeout /* in ms */);
@@ -740,6 +741,7 @@ again:
 				usb_device->polling_transfer = NULL;
 				usb_device->terminate_requested = false;
 				usb_device->disconnected = false;
+				usb_device->broadcom_nfc = NULL;
 
 				/* CCID common information */
 #ifdef USE_COMPOSITE_AS_MULTISLOT
@@ -1232,6 +1234,9 @@ status_t CloseUSB(CcidDesc * ccid_reader)
 
 		if (usb_device->ccid.arrayOfSupportedDataRates)
 			free(usb_device->ccid.arrayOfSupportedDataRates);
+
+		/* stop the NFC controller thread, if any */
+		BroadcomCV_NfcStop(ccid_reader);
 
 		(void)libusb_release_interface(usb_device->dev_handle,
 			usb_device->interface);

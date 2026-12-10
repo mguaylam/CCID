@@ -69,6 +69,7 @@ conf_data.set_quoted('BUNDLE', bundle_id)
 
 # libccid
 libccid_src = [
+  'src/broadcom_cv.c',
   'src/ccid.c',
   'src/ccid_usb.c',
   'src/commands.c',

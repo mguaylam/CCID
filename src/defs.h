@@ -311,6 +311,9 @@ typedef struct
 	struct usbDevice_MultiSlot_Extension *multislot_extension;
 
 	_Atomic bool disconnected;
+
+	/* Broadcom ControlVault 3 NFC controller (or NULL) */
+	struct broadcom_cv_nfc *broadcom_nfc;
 } _usbDevice;
 
 typedef _usbDevice _Device;
