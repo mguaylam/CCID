@@ -33,6 +33,9 @@
 #include "ccid_ifdhandler.h"
 #include "commands.h"
 #include "utils.h"
+#ifndef TWIN_SERIAL
+#include "broadcom_cv.h"
+#endif
 
 #ifdef __APPLE__
 #include <CoreFoundation/CoreFoundation.h>
@@ -614,6 +617,13 @@ int ccid_open_hack_post(CcidDesc * ccid_reader)
 			/* restore default timeout (modified in ccid_open_hack_pre()) */
 			ccid_descriptor->readTimeout = DEFAULT_COM_READ_TIMEOUT;
 			break;
+
+#ifndef TWIN_SERIAL
+		case BROADCOM_58200_5843:
+			/* start the NFC controller behind the contactless reader */
+			BroadcomCV_NfcStart(ccid_reader);
+			break;
+#endif
 
 		case BIT4ID_MINILECTOR:
 			/* The firmware 1.11 advertises pinpad but actually doesn't

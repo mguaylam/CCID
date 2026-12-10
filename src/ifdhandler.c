@@ -41,6 +41,9 @@
 #include "parser.h"
 #include "strlcpycat.h"
 #include "sys_generic.h"
+#ifndef TWIN_SERIAL
+#include "broadcom_cv.h"
+#endif
 
 #include <pthread.h>
 
@@ -1473,6 +1476,17 @@ EXTERNAL RESPONSECODE IFDHTransmitToICC(DWORD Lun, SCARD_IO_HEADER SendPci,
 	DEBUG_INFO3(LOG_STRING " (lun: " DWORD_X ")", ccid_reader->readerName,
 		Lun);
 
+#ifndef TWIN_SERIAL
+	if ((BROADCOM_58200_5843 == ccid_descriptor->readerID)
+		&& !BroadcomCV_NfcReady(ccid_reader))
+	{
+		/* the NFC controller is not started yet: the card would not
+		 * answer, fail now instead of after the timeout */
+		*RxLength = 0;
+		return IFD_ICC_NOT_PRESENT;
+	}
+#endif
+
 	/* special APDU for the Kobil IDToken (CLASS = 0xFF) */
 	if (KOBIL_IDTOKEN == ccid_descriptor -> readerID)
 	{
@@ -2153,6 +2167,16 @@ EXTERNAL RESPONSECODE IFDHICCPresence(DWORD Lun)
 		return_value = ccid_descriptor->dwSlotStatus;
 		goto end;
 	}
+
+#ifndef TWIN_SERIAL
+	if ((BROADCOM_58200_5843 == ccid_descriptor->readerID)
+		&& !BroadcomCV_NfcReady(ccid_reader))
+	{
+		/* the NFC controller is not started yet */
+		return_value = IFD_ICC_NOT_PRESENT;
+		goto end;
+	}
+#endif
 
 #ifdef SEC1210_SYNC
 	if ((SEC1210 == ccid_descriptor->readerID)
